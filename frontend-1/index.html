@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>DevSecOps.CloudnAI</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:#050914;
+color:white;
+min-height:100vh;
+}
+
+/* ==========================
+HEADER
+========================== */
+
+header{
+height:90px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:0 40px;
+background:#07111f;
+border-bottom:1px solid #00d4ff33;
+}
+
+.logo-area{
+display:flex;
+align-items:center;
+gap:15px;
+}
+
+.logo-area img{
+width:60px;
+height:60px;
+border-radius:10px;
+background:white;
+padding:4px;
+}
+
+.logo-title{
+font-size:32px;
+font-weight:700;
+color:#00d4ff;
+}
+
+.badge{
+padding:10px 20px;
+border-radius:30px;
+border:1px solid #00d4ff44;
+background:#00d4ff11;
+color:#00d4ff;
+font-weight:600;
+}
+
+/* ==========================
+TABS
+========================== */
+
+.tabs{
+display:flex;
+padding-left:40px;
+margin-top:20px;
+}
+
+.tab-btn{
+border:none;
+cursor:pointer;
+padding:18px 35px;
+font-size:18px;
+font-weight:600;
+margin-right:5px;
+
+background:linear-gradient(
+to bottom,
+#9df542,
+#5db000
+);
+
+color:white;
+
+border-radius:20px 20px 0 0;
+
+box-shadow:
+inset 0 2px 0 rgba(255,255,255,.4),
+0 5px 15px rgba(0,0,0,.3);
+}
+
+.tab-btn.active{
+background:linear-gradient(
+to bottom,
+#b5ff6d,
+#72d000
+);
+}
+
+/* ==========================
+CONTENT
+========================== */
+
+.content{
+padding:40px;
+}
+
+.tab-content{
+display:none;
+}
+
+.tab-content.active{
+display:block;
+}
+
+/* ==========================
+CARDS
+========================== */
+
+.card{
+background:rgba(15,23,42,.8);
+backdrop-filter:blur(20px);
+border:1px solid rgba(0,212,255,.2);
+border-radius:20px;
+padding:30px;
+box-shadow:0 20px 40px rgba(0,0,0,.4);
+}
+
+/* ==========================
+TABLE
+========================== */
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th{
+padding:15px;
+text-align:left;
+color:#00d4ff;
+border-bottom:1px solid rgba(255,255,255,.1);
+}
+
+td{
+padding:15px;
+border-bottom:1px solid rgba(255,255,255,.05);
+}
+
+.refresh-btn{
+padding:10px 20px;
+border:none;
+cursor:pointer;
+border-radius:10px;
+background:#00d4ff22;
+color:#00d4ff;
+font-weight:600;
+margin-bottom:20px;
+}
+
+/* ==========================
+FORM
+========================== */
+
+.form-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+}
+
+.form-group{
+display:flex;
+flex-direction:column;
+}
+
+.form-group.full{
+grid-column:1/-1;
+}
+
+label{
+margin-bottom:8px;
+font-weight:600;
+}
+
+input,
+textarea{
+padding:15px;
+border-radius:12px;
+border:1px solid rgba(255,255,255,.1);
+background:#08101c;
+color:white;
+font-size:16px;
+}
+
+textarea{
+height:120px;
+}
+
+.buttons{
+margin-top:20px;
+display:flex;
+gap:15px;
+}
+
+.apply-btn{
+padding:15px 30px;
+border:none;
+cursor:pointer;
+border-radius:12px;
+font-size:16px;
+font-weight:600;
+color:white;
+
+background:linear-gradient(
+135deg,
+#7c3aed,
+#00d4ff
+);
+}
+
+.clear-btn{
+padding:15px 30px;
+border:none;
+cursor:pointer;
+border-radius:12px;
+font-size:16px;
+background:#111827;
+color:white;
+}
+
+@media(max-width:768px){
+
+.form-grid{
+grid-template-columns:1fr;
+}
+
+.tabs{
+flex-direction:column;
+padding:20px;
+}
+
+.tab-btn{
+margin-bottom:5px;
+border-radius:12px;
+}
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<div class="logo-area">
+
+<img src="images/logo.jpeg">
+
+<div>
+<div class="logo-title">DevSecOps.CloudnAI</div>
+<div>Education Portal</div>
+</div>
+
+</div>
+
+<div class="badge">
+Admissions Open 2026
+</div>
+
+</header>
+
+<!-- TABS -->
+
+<div class="tabs">
+
+<button class="tab-btn active"
+onclick="openTab('admission',this)">
+Apply For Admission
+</button>
+
+<button class="tab-btn"
+onclick="openTab('students',this)">
+Registered Students
+</button>
+
+</div>
+
+<div class="content">
+
+<!-- ADMISSION TAB -->
+
+<div id="admission"
+class="tab-content active">
+
+<div class="card">
+
+<h2>Apply For Admission</h2>
+
+<br>
+
+<div class="form-grid">
+
+<div class="form-group">
+<label>Full Name</label>
+<input
+type="text"
+id="name"
+placeholder="Rahul Sharma">
+</div>
+
+<div class="form-group">
+<label>Email</label>
+<input
+type="email"
+id="email"
+placeholder="rahul@gmail.com">
+</div>
+
+<div class="form-group">
+<label>Phone</label>
+<input
+type="text"
+id="phone"
+placeholder="+91 9876543210">
+</div>
+
+<div class="form-group">
+<label>City / State</label>
+<input
+type="text"
+id="city"
+placeholder="Hyderabad">
+</div>
+
+<div class="form-group full">
+<label>Address</label>
+<textarea
+id="address"
+placeholder="Enter Address"></textarea>
+</div>
+
+</div>
+
+<div class="buttons">
+
+<button
+class="apply-btn"
+onclick="submitApplication()">
+Apply Now
+</button>
+
+<button
+class="clear-btn"
+onclick="resetForm()">
+Clear
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- STUDENTS TAB -->
+
+<div id="students"
+class="tab-content">
+
+<div class="card">
+
+<button
+class="refresh-btn"
+onclick="loadStudents()">
+Refresh
+</button>
+
+<table>
+
+<thead>
+
+<tr>
+<th>#</th>
+<th>Name</th>
+<th>Email</th>
+<th>Phone</th>
+<th>Address</th>
+<th>Registered At</th>
+</tr>
+
+</thead>
+
+<tbody id="student-tbody">
+
+<tr>
+<td colspan="6">
+Loading Students...
+</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<script src="js/controller.js"></script>
+
+<script>
+
+function openTab(id,btn){
+
+document
+.querySelectorAll('.tab-content')
+.forEach(tab=>{
+tab.classList.remove('active');
+});
+
+document
+.querySelectorAll('.tab-btn')
+.forEach(tab=>{
+tab.classList.remove('active');
+});
+
+document
+.getElementById(id)
+.classList.add('active');
+
+btn.classList.add('active');
+
+if(id==='students'){
+loadStudents();
+}
+
+}
+
+</script>
+
+</body>
+</html>

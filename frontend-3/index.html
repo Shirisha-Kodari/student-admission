@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DevSecOps.CloudnAI – Student Registrations</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0b0f1e; color: #fff; min-height: 100vh; }
+
+  /* ── NAVBAR ── */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 36px; border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo-box {
+    width: 48px; height: 48px; border-radius: 10px;
+    background: #0d1e30; border: 1px solid rgba(255,255,255,0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 800; color: #4ca8f5;
+    line-height: 1.4; text-align: center;
+  }
+  .brand-name { font-size: 16px; font-weight: 700; color: #4ca8f5; }
+  .brand-sub  { font-size: 10px; letter-spacing: 2.5px; color: rgba(255,255,255,0.35); text-transform: uppercase; margin-top: 2px; }
+  .nav-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #1aad6e; color: #fff; border: none;
+    padding: 11px 22px; border-radius: 8px; font-size: 13px;
+    font-weight: 600; cursor: pointer; transition: background .2s;
+  }
+  .nav-btn:hover { background: #159c61; }
+  .nav-btn i { font-size: 17px; }
+
+  /* ── HERO ── */
+  .hero { text-align: center; padding: 56px 24px 44px; }
+  .cohort-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 24px; padding: 7px 20px; font-size: 11px;
+    font-weight: 700; letter-spacing: 1.3px; color: #a8c8ff;
+    text-transform: uppercase; margin-bottom: 26px;
+  }
+  .cohort-pill::before { content: "✦"; color: #4ca8f5; font-size: 10px; }
+  .hero h1 { font-size: 48px; font-weight: 800; line-height: 1.12; margin-bottom: 14px; }
+  .hero h1 span { color: #4c9fff; }
+  .hero p { font-size: 15px; color: rgba(255,255,255,0.45); margin-bottom: 34px; }
+
+  /* ── HERO BUTTONS ── */
+  .hero-btns { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+  .btn-apply {
+    display: inline-flex; align-items: center; gap: 9px;
+    background: linear-gradient(135deg, #4c9fff 0%, #1a6fd4 100%);
+    color: #fff; border: none; padding: 14px 32px; border-radius: 10px;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 4px 18px rgba(76,159,255,0.35);
+    transition: transform .15s, box-shadow .2s;
+  }
+  .btn-apply:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(76,159,255,0.5); }
+  .btn-apply i { font-size: 20px; }
+  .btn-reg {
+    display: inline-flex; align-items: center; gap: 9px;
+    background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+    color: #fff; border: none; padding: 14px 32px; border-radius: 10px;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 4px 18px rgba(124,58,237,0.35);
+    transition: transform .15s, box-shadow .2s;
+  }
+  .btn-reg:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(124,58,237,0.5); }
+  .btn-reg i { font-size: 20px; }
+
+  /* ── MODAL OVERLAY ── */
+  .overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.65); z-index: 100;
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .overlay.active { display: flex; }
+  .modal {
+    background: #fff; color: #1a1a2e; border-radius: 16px;
+    padding: 36px 40px; width: 100%; max-width: 520px;
+    position: relative; animation: slideUp .25s ease;
+  }
+  @keyframes slideUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+  .modal h2 { font-size: 22px; font-weight: 800; color: #1a1a2e; margin-bottom: 6px; }
+  .modal .sub { font-size: 13px; color: #666; margin-bottom: 26px; }
+  .modal-close {
+    position: absolute; top: 16px; right: 18px;
+    background: none; border: none; font-size: 22px;
+    cursor: pointer; color: #888; line-height: 1;
+  }
+  .modal-close:hover { color: #333; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .form-row.full { grid-template-columns: 1fr; }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: #444; margin-bottom: 5px; letter-spacing: 0.4px; text-transform: uppercase; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 10px 13px; border: 1.5px solid #ddd;
+    border-radius: 8px; font-size: 14px; color: #1a1a2e;
+    outline: none; transition: border-color .2s; font-family: inherit;
+    background: #fafafa;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: #4c9fff; background: #fff; }
+  .field textarea { resize: vertical; min-height: 80px; }
+  .submit-btn {
+    width: 100%; padding: 13px; background: linear-gradient(135deg,#4c9fff,#1a6fd4);
+    color: #fff; border: none; border-radius: 10px; font-size: 15px;
+    font-weight: 700; cursor: pointer; margin-top: 8px; transition: opacity .2s;
+  }
+  .submit-btn:hover { opacity: .9; }
+  .success-msg {
+    display: none; text-align: center; padding: 18px 0 6px;
+  }
+  .success-msg i { font-size: 48px; color: #1aad6e; }
+  .success-msg h3 { font-size: 18px; font-weight: 700; color: #1a1a2e; margin: 10px 0 6px; }
+  .success-msg p { font-size: 13px; color: #666; }
+
+  /* ── TABLE CARD (WHITE) ── */
+  .card {
+    background: #ffffff; border-radius: 16px;
+    margin: 8px 28px 40px; overflow: hidden;
+    box-shadow: 0 4px 32px rgba(0,0,0,0.25);
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 26px 14px;
+  }
+  .card-title { display: flex; align-items: center; gap: 14px; }
+  .icon-box {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: #eef4ff; display: flex; align-items: center; justify-content: center;
+  }
+  .icon-box i { font-size: 22px; color: #4c9fff; }
+  .card-title h3 { font-size: 15px; font-weight: 700; color: #1a1a2e; }
+  .card-title p  { font-size: 12px; color: #888; margin-top: 2px; }
+  .refresh-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: #eef4ff; border: 1px solid #c8deff;
+    color: #1a6fd4; padding: 9px 18px; border-radius: 8px;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: background .2s;
+  }
+  .refresh-btn:hover { background: #ddeeff; }
+  .refresh-btn i { font-size: 15px; }
+
+  /* ── SEARCH ── */
+  .search-wrap { padding: 0 26px 16px; }
+  .search-box {
+    display: flex; align-items: center; gap: 10px;
+    background: #f4f6fb; border: 1.5px solid #e0e7f0;
+    border-radius: 9px; padding: 10px 14px; width: 340px; max-width: 100%;
+    transition: border-color .2s;
+  }
+  .search-box:focus-within { border-color: #4c9fff; }
+  .search-box i { font-size: 16px; color: #aab4c8; flex-shrink: 0; }
+  .search-box input {
+    background: none; border: none; outline: none;
+    color: #1a1a2e; font-size: 13px; width: 100%;
+  }
+  .search-box input::placeholder { color: #aab4c8; }
+
+  /* ── TABLE ── */
+  table { width: 100%; border-collapse: collapse; }
+  thead tr {
+    background: #f8faff;
+    border-top: 1px solid #e8edf5;
+    border-bottom: 1px solid #e8edf5;
+  }
+  thead th {
+    padding: 11px 20px; text-align: left;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.9px;
+    color: #8898aa; text-transform: uppercase; white-space: nowrap;
+  }
+  thead th:first-child { width: 52px; }
+  tbody tr { border-bottom: 1px solid #f0f3f9; transition: background .15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #f5f8ff; }
+  tbody td { padding: 13px 20px; font-size: 13px; color: #4a5568; vertical-align: middle; }
+  tbody td:first-child { color: #aab4c8; font-size: 12px; font-weight: 600; }
+  .empty-row td { text-align: center; padding: 36px; color: #aab4c8; font-size: 13px; }
+
+  /* ── STUDENT CELL ── */
+  .student-cell { display: flex; align-items: center; gap: 10px; }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; flex-shrink: 0;
+  }
+  .student-name { font-weight: 700; color: #1a1a2e; font-size: 13px; }
+
+  /* ── DATE CELL ── */
+  .date-cell { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .date-cell i { font-size: 13px; color: #aab4c8; }
+  .date-cell .d { color: #4a5568; font-weight: 500; }
+  .date-cell .t { color: #8898aa; }
+  .date-gap { margin-left: 6px; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center; padding: 20px 24px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+  }
+  footer span {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; color: rgba(255,255,255,0.28);
+  }
+  footer i { font-size: 15px; color: rgba(76,168,245,0.5); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 12px 16px; }
+    .hero h1 { font-size: 30px; }
+    .card { margin: 0 12px 28px; }
+    .card-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+    thead th:nth-child(4), tbody td:nth-child(4),
+    thead th:nth-child(5), tbody td:nth-child(5) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav>
+  <div class="brand">
+    <div class="logo-box">Dev<br>Sec<br>Ops</div>
+    <div>
+      <div class="brand-name">DevSecOps.CloudnAI</div>
+      <div class="brand-sub">Education Portal</div>
+    </div>
+  </div>
+  <button class="nav-btn"><i class="ti ti-school" aria-hidden="true"></i> Admissions Open 2026</button>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="cohort-pill">2026 Cohort – Applications Open</div>
+  <h1>Student <span>Registrations</span></h1>
+  <p>View all registered students and submit your application below</p>
+  <div class="hero-btns">
+    <button class="btn-apply" onclick="openModal()">
+      <i class="ti ti-file-description" aria-hidden="true"></i> Apply for Admission
+    </button>
+    <button class="btn-reg" onclick="document.querySelector('.card').scrollIntoView({behavior:'smooth'})">
+      <i class="ti ti-users" aria-hidden="true"></i> Registered Students
+    </button>
+  </div>
+</section>
+
+<!-- ── ADMISSION MODAL ── -->
+<div class="overlay" id="admissionOverlay" onclick="closeOnOverlay(event)">
+  <div class="modal" id="admissionModal">
+    <button class="modal-close" onclick="closeModal()" aria-label="Close">&times;</button>
+
+    <div id="formSection">
+      <h2>Apply for Admission</h2>
+      <p class="sub">Fill in your details to register for the 2026 Cohort</p>
+
+      <div class="form-row">
+        <div class="field">
+          <label>First Name *</label>
+          <input type="text" id="firstName" placeholder="Aarav" />
+        </div>
+        <div class="field">
+          <label>Last Name *</label>
+          <input type="text" id="lastName" placeholder="Sharma" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Email Address *</label>
+          <input type="email" id="email" placeholder="you@email.com" />
+        </div>
+        <div class="field">
+          <label>Phone Number *</label>
+          <input type="tel" id="phone" placeholder="+91 98765 43210" />
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="field">
+          <label>Address *</label>
+          <input type="text" id="address" placeholder="City, State" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Course Interest</label>
+          <select id="course">
+            <option value="">Select a course</option>
+            <option>DevSecOps Engineering</option>
+            <option>Cloud & AWS Fundamentals</option>
+            <option>Kubernetes & Docker</option>
+            <option>CI/CD Automation</option>
+            <option>Full Stack DevOps</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Experience Level</label>
+          <select id="experience">
+            <option value="">Select level</option>
+            <option>Fresher / Student</option>
+            <option>0–1 Years</option>
+            <option>1–3 Years</option>
+            <option>3+ Years</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="field">
+          <label>Why do you want to join? (optional)</label>
+          <textarea id="reason" placeholder="Tell us a bit about your goals..."></textarea>
+        </div>
+      </div>
+      <p id="formError" style="color:#e53e3e;font-size:13px;margin-bottom:10px;display:none;"></p>
+      <button class="submit-btn" onclick="submitForm()">
+        <i class="ti ti-send" style="vertical-align:-3px;margin-right:6px"></i> Submit Application
+      </button>
+    </div>
+
+    <div class="success-msg" id="successSection">
+      <i class="ti ti-circle-check" aria-hidden="true"></i>
+      <h3>Application Submitted!</h3>
+      <p>Thank you for applying to the 2026 Cohort.<br>We'll get back to you on your registered email.</p>
+      <button class="submit-btn" style="margin-top:20px;width:auto;padding:10px 28px" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TABLE CARD ── -->
+<div class="card" id="studentsCard">
+  <div class="card-header">
+    <div class="card-title">
+      <div class="icon-box"><i class="ti ti-users" aria-hidden="true"></i></div>
+      <div>
+        <h3>Registered Students</h3>
+        <p>View all registered students</p>
+      </div>
+    </div>
+    <button class="refresh-btn" onclick="refreshTable()">
+      <i class="ti ti-refresh" aria-hidden="true"></i> Refresh
+    </button>
+  </div>
+
+  <div class="search-wrap">
+    <div class="search-box">
+      <i class="ti ti-search" aria-hidden="true"></i>
+      <input type="text" id="searchInput" placeholder="Search by name, email or phone..." oninput="filterTable(this.value)" />
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Student Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Address</th>
+        <th>Registered At</th>
+      </tr>
+    </thead>
+    <tbody id="studentBody"></tbody>
+  </table>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <span>
+    <i class="ti ti-shield-check" aria-hidden="true"></i>
+    © 2026 DevSecOps.CloudnAI Education Portal. All rights reserved.
+  </span>
+</footer>
+
+<script>
+  /* ── STUDENT DATA ──
+     Replace with real API: const res = await fetch('/api/students');
+  */
+  const STUDENTS = [
+    { name:'Aarav Sharma',  initials:'AS', bg:'#dbeafe', color:'#1d4ed8', email:'aarav.sharma@email.com',  phone:'+91 98765 43210', address:'Bangalore, Karnataka', date:'02 Jun 2026', time:'10:30 AM' },
+    { name:'Priya Reddy',   initials:'PR', bg:'#ede9fe', color:'#6d28d9', email:'priya.reddy@email.com',   phone:'+91 91234 56789', address:'Hyderabad, Telangana', date:'02 Jun 2026', time:'11:15 AM' },
+    { name:'Rohan Kumar',   initials:'RK', bg:'#d1fae5', color:'#065f46', email:'rohan.kumar@email.com',   phone:'+91 99887 76655', address:'Pune, Maharashtra',     date:'01 Jun 2026', time:'04:45 PM' },
+    { name:'Neha Singh',    initials:'NE', bg:'#ffedd5', color:'#9a3412', email:'neha.singh@email.com',    phone:'+91 87654 32109', address:'Delhi, New Delhi',      date:'01 Jun 2026', time:'03:20 PM' },
+    { name:'Vivek Iyer',    initials:'VI', bg:'#fce7f3', color:'#9d174d', email:'vivek.iyer@email.com',    phone:'+91 76543 21098', address:'Chennai, Tamil Nadu',   date:'31 May 2026', time:'09:10 AM' },
+  ];
+
+  function renderTable(data) {
+    const tbody = document.getElementById('studentBody');
+    if (!data.length) {
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No students found matching your search.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = data.map((s, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td>
+          <div class="student-cell">
+            <div class="avatar" style="background:${s.bg};color:${s.color}">${s.initials}</div>
+            <span class="student-name">${s.name}</span>
+          </div>
+        </td>
+        <td>${s.email}</td>
+        <td>${s.phone}</td>
+        <td>${s.address}</td>
+        <td>
+          <div class="date-cell">
+            <i class="ti ti-calendar" aria-hidden="true"></i>
+            <span class="d">${s.date}</span>
+            <i class="ti ti-clock date-gap" aria-hidden="true"></i>
+            <span class="t">${s.time}</span>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function filterTable(q) {
+    const query = q.trim().toLowerCase();
+    renderTable(STUDENTS.filter(s =>
+      s.name.toLowerCase().includes(query) ||
+      s.email.toLowerCase().includes(query) ||
+      s.phone.replace(/\s/g,'').includes(query.replace(/\s/g,''))
+    ));
+  }
+
+  function refreshTable() {
+    document.getElementById('searchInput').value = '';
+    renderTable(STUDENTS);
+  }
+
+  /* ── MODAL ── */
+  function openModal() {
+    document.getElementById('admissionOverlay').classList.add('active');
+    document.getElementById('formSection').style.display = 'block';
+    document.getElementById('successSection').style.display = 'none';
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    document.getElementById('admissionOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+    clearForm();
+  }
+  function closeOnOverlay(e) {
+    if (e.target === document.getElementById('admissionOverlay')) closeModal();
+  }
+  function clearForm() {
+    ['firstName','lastName','email','phone','address','course','experience','reason'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    document.getElementById('formError').style.display = 'none';
+  }
+  function submitForm() {
+    const firstName = document.getElementById('firstName').value.trim();
+    const lastName  = document.getElementById('lastName').value.trim();
+    const email     = document.getElementById('email').value.trim();
+    const phone     = document.getElementById('phone').value.trim();
+    const address   = document.getElementById('address').value.trim();
+    const err       = document.getElementById('formError');
+
+    if (!firstName || !lastName) { showError('Please enter your full name.'); return; }
+    if (!email || !email.includes('@')) { showError('Please enter a valid email address.'); return; }
+    if (!phone) { showError('Please enter your phone number.'); return; }
+    if (!address) { showError('Please enter your address.'); return; }
+
+    err.style.display = 'none';
+
+    // Add to table
+    const initials = (firstName[0] + lastName[0]).toUpperCase();
+    const colors = [
+      {bg:'#dbeafe',color:'#1d4ed8'},{bg:'#ede9fe',color:'#6d28d9'},
+      {bg:'#d1fae5',color:'#065f46'},{bg:'#ffedd5',color:'#9a3412'},
+      {bg:'#fce7f3',color:'#9d174d'},{bg:'#fef9c3',color:'#854d0e'}
+    ];
+    const c = colors[STUDENTS.length % colors.length];
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+    const timeStr = now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+
+    STUDENTS.push({
+      name: firstName + ' ' + lastName, initials, bg: c.bg, color: c.color,
+      email, phone, address,
+      date: dateStr, time: timeStr
+    });
+
+    renderTable(STUDENTS);
+    document.getElementById('formSection').style.display = 'none';
+    document.getElementById('successSection').style.display = 'block';
+  }
+  function showError(msg) {
+    const err = document.getElementById('formError');
+    err.textContent = msg;
+    err.style.display = 'block';
+  }
+
+  // Escape key closes modal
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  // Initial render
+  renderTable(STUDENTS);
+</script>
+</body>
+</html>

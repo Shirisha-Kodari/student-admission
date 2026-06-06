@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DevSecOps.CloudnAI — Education Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #07090f;
+    --surface: #0d1117;
+    --surface2: #131924;
+    --surface3: #1a2333;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(255,255,255,0.15);
+    --accent: #00e5a0;
+    --accent2: #0af;
+    --accent3: #7c6fff;
+    --text: #e8edf5;
+    --muted: #8892a4;
+    --danger: #ff4b6e;
+    --font: 'Sora', sans-serif;
+    --mono: 'Space Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG decoration */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 700px 400px at 80% -10%, rgba(0,229,160,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 500px 500px at -10% 60%, rgba(124,111,255,0.07) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(7,9,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+
+  .nav-logo {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none;
+  }
+
+  .logo-icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 13px; font-weight: 700;
+    color: #07090f;
+    letter-spacing: -1px;
+    flex-shrink: 0;
+  }
+
+  .logo-text { line-height: 1.1; }
+  .logo-name {
+    font-size: 16px; font-weight: 700;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: -0.3px;
+  }
+  .logo-sub { font-size: 11px; color: var(--muted); font-weight: 400; letter-spacing: 0.5px; }
+
+  .nav-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    letter-spacing: 0.5px;
+    animation: pulse-border 2.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse-border {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(0,229,160,0.25); }
+    50% { box-shadow: 0 0 0 6px rgba(0,229,160,0); }
+  }
+
+  /* TABS */
+  .tabs {
+    position: relative; z-index: 1;
+    display: flex; gap: 0;
+    padding: 1.5rem 2rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab-btn {
+    font-family: var(--font);
+    font-size: 14px; font-weight: 500;
+    padding: 10px 24px;
+    border: none; background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    letter-spacing: 0.2px;
+  }
+
+  .tab-btn:hover { color: var(--text); }
+
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* MAIN */
+  main { position: relative; z-index: 1; padding: 2.5rem 2rem; max-width: 1100px; margin: 0 auto; }
+
+  /* VIEWS */
+  .view { display: none; }
+  .view.active { display: block; animation: fadeUp 0.3s ease; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ADMISSION FORM */
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 2rem;
+  }
+
+  .section-title {
+    font-size: 22px; font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .step-indicator {
+    display: flex; gap: 8px; margin-bottom: 2rem; flex-wrap: wrap;
+  }
+
+  .step {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+
+  .step.active {
+    background: rgba(0,229,160,0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .step.done {
+    background: rgba(0,229,160,0.06);
+    border-color: rgba(0,229,160,0.3);
+    color: rgba(0,229,160,0.6);
+  }
+
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .form-card-title {
+    font-size: 13px; font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+
+  .form-grid.full { grid-template-columns: 1fr; }
+
+  @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field.span2 { grid-column: span 2; }
+  @media (max-width: 640px) { .field.span2 { grid-column: span 1; } }
+
+  label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  label .req { color: var(--accent); margin-left: 2px; }
+
+  input, select, textarea {
+    font-family: var(--font);
+    font-size: 14px;
+    color: var(--text);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    outline: none;
+    transition: all 0.2s;
+    width: 100%;
+    -webkit-appearance: none;
+  }
+
+  input::placeholder, textarea::placeholder { color: rgba(136,146,164,0.5); }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    background: var(--surface3);
+    box-shadow: 0 0 0 3px rgba(0,229,160,0.08);
+  }
+
+  input:hover:not(:focus), select:hover:not(:focus), textarea:hover:not(:focus) {
+    border-color: var(--border-hover);
+  }
+
+  textarea { resize: vertical; min-height: 90px; }
+
+  select {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238892a4' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+
+  select option { background: #131924; }
+
+  /* COURSE SELECTOR */
+  .course-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+
+  .course-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    user-select: none;
+  }
+
+  .course-card:hover { border-color: var(--border-hover); background: var(--surface3); }
+
+  .course-card.selected {
+    border-color: var(--accent);
+    background: rgba(0,229,160,0.06);
+  }
+
+  .course-card input[type="radio"] {
+    position: absolute; opacity: 0; width: 0; height: 0;
+  }
+
+  .course-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+
+  .course-name { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .course-dur { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+
+  .course-check {
+    position: absolute; top: 10px; right: 10px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--accent);
+    display: none; align-items: center; justify-content: center;
+  }
+
+  .course-card.selected .course-check { display: flex; }
+
+  .course-check::after {
+    content: '';
+    width: 6px; height: 4px;
+    border-left: 1.5px solid #07090f;
+    border-bottom: 1.5px solid #07090f;
+    transform: translateY(-1px) rotate(-45deg);
+  }
+
+  /* SUBMIT BTN */
+  .btn-primary {
+    font-family: var(--font);
+    font-size: 14px; font-weight: 600;
+    padding: 13px 32px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent), #00c886);
+    color: #07090f;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,229,160,0.25); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-ghost {
+    font-family: var(--font);
+    font-size: 14px; font-weight: 500;
+    padding: 13px 24px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-ghost:hover { border-color: var(--border-hover); color: var(--text); }
+
+  .form-actions {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 1.5rem;
+    flex-wrap: wrap; gap: 12px;
+  }
+
+  .form-note {
+    font-size: 12px; color: var(--muted);
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  /* SUCCESS STATE */
+  .success-card {
+    text-align: center;
+    padding: 3rem 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    display: none;
+  }
+
+  .success-icon {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: rgba(0,229,160,0.15);
+    border: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 28px;
+  }
+
+  /* STUDENTS TABLE */
+  .toolbar {
+    display: flex; gap: 12px; margin-bottom: 1.5rem; flex-wrap: wrap;
+  }
+
+  .search-wrap {
+    position: relative; flex: 1; min-width: 200px;
+  }
+
+  .search-icon {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--muted); font-size: 14px; pointer-events: none;
+  }
+
+  .search-input {
+    padding-left: 36px !important;
+  }
+
+  .filter-select {
+    width: auto; min-width: 140px;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+  }
+
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+  .stat-value { font-size: 24px; font-weight: 700; font-family: var(--mono); }
+  .stat-value.green { color: var(--accent); }
+  .stat-value.blue { color: var(--accent2); }
+  .stat-value.purple { color: var(--accent3); }
+
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead tr {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 11px; font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+
+  td {
+    padding: 13px 16px;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .student-cell { display: flex; align-items: center; gap: 10px; }
+  .student-name { font-weight: 500; }
+  .student-email { font-size: 11px; color: var(--muted); }
+
+  .badge {
+    font-size: 11px; font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    display: inline-block;
+  }
+
+  .badge-active { background: rgba(0,229,160,0.12); color: var(--accent); }
+  .badge-pending { background: rgba(0,170,255,0.12); color: var(--accent2); }
+  .badge-review { background: rgba(124,111,255,0.12); color: var(--accent3); }
+
+  .empty-state {
+    text-align: center; padding: 3rem; color: var(--muted);
+  }
+
+  .empty-state p { font-size: 14px; margin-top: 8px; }
+
+  /* TAG */
+  .course-tag {
+    font-size: 11px; font-family: var(--mono);
+    padding: 2px 8px; border-radius: 4px;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#">
+    <div class="logo-icon">DS</div>
+    <div class="logo-text">
+      <div class="logo-name">DevSecOps.CloudnAI</div>
+      <div class="logo-sub">Education Portal</div>
+    </div>
+  </a>
+  <div class="nav-badge">Admissions Open 2026</div>
+</nav>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('admission', this)">Apply For Admission</button>
+  <button class="tab-btn" onclick="switchTab('students', this)">Registered Students</button>
+</div>
+
+<main>
+
+  <!-- ADMISSION VIEW -->
+  <div id="view-admission" class="view active">
+    <div id="form-container">
+      <div class="section-header">
+        <div class="section-title">Apply For Admission</div>
+      </div>
+
+      <div class="step-indicator">
+        <span class="step active" id="s1">01 — Personal Info</span>
+        <span class="step" id="s2">02 — Course Selection</span>
+        <span class="step" id="s3">03 — Background</span>
+      </div>
+
+      <!-- Step 1 -->
+      <div id="step1">
+        <div class="form-card">
+          <div class="form-card-title">Personal Information</div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Full Name <span class="req">*</span></label>
+              <input type="text" id="fullName" placeholder="Rahul Sharma" />
+            </div>
+            <div class="field">
+              <label>Email Address <span class="req">*</span></label>
+              <input type="email" id="email" placeholder="rahul@gmail.com" />
+            </div>
+            <div class="field">
+              <label>Phone <span class="req">*</span></label>
+              <input type="tel" id="phone" placeholder="+91 98765 43210" />
+            </div>
+            <div class="field">
+              <label>City / State <span class="req">*</span></label>
+              <input type="text" id="city" placeholder="Hyderabad, Telangana" />
+            </div>
+            <div class="field span2">
+              <label>Address</label>
+              <textarea id="address" placeholder="Street, Area, Landmark..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <div class="form-note">
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0-1.1.9-2 2-2s2 .9 2 2-2 4-2 4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            All fields marked * are required
+          </div>
+          <button class="btn-primary" onclick="goStep2()">Continue →</button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="step2" style="display:none">
+        <div class="form-card">
+          <div class="form-card-title">Choose Your Course</div>
+          <div class="course-grid" id="courseGrid">
+            <!-- courses injected by JS -->
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-ghost" onclick="goStep1()">← Back</button>
+          <button class="btn-primary" onclick="goStep3()">Continue →</button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div id="step3" style="display:none">
+        <div class="form-card">
+          <div class="form-card-title">Background & Experience</div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Highest Qualification <span class="req">*</span></label>
+              <select id="qualification">
+                <option value="">Select qualification</option>
+                <option>10th Standard</option>
+                <option>12th Standard</option>
+                <option>Diploma</option>
+                <option>B.Tech / B.E.</option>
+                <option>B.Sc / BCA</option>
+                <option>M.Tech / M.E.</option>
+                <option>MCA / M.Sc</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Work Experience</label>
+              <select id="experience">
+                <option value="">Select experience</option>
+                <option>Fresher (0 years)</option>
+                <option>1–2 years</option>
+                <option>3–5 years</option>
+                <option>5–10 years</option>
+                <option>10+ years</option>
+              </select>
+            </div>
+            <div class="field span2">
+              <label>Current Role / Organization (if any)</label>
+              <input type="text" id="role" placeholder="e.g. Software Engineer at TechCorp" />
+            </div>
+            <div class="field span2">
+              <label>Why do you want to join this course?</label>
+              <textarea id="motivation" placeholder="Tell us about your goals and motivation..." style="min-height:110px"></textarea>
+            </div>
+            <div class="field">
+              <label>How did you hear about us?</label>
+              <select id="source">
+                <option value="">Select source</option>
+                <option>LinkedIn</option>
+                <option>YouTube</option>
+                <option>Google Search</option>
+                <option>Referral / Friend</option>
+                <option>Instagram / Facebook</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Preferred Batch Timing</label>
+              <select id="batch">
+                <option value="">Select timing</option>
+                <option>Morning (7AM–10AM)</option>
+                <option>Afternoon (12PM–3PM)</option>
+                <option>Evening (6PM–9PM)</option>
+                <option>Weekend Batch</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-ghost" onclick="goStep2()">← Back</button>
+          <button class="btn-primary" onclick="submitForm()">Submit Application</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success -->
+    <div id="success-card" class="success-card">
+      <div class="success-icon">✓</div>
+      <div class="section-title" style="margin-bottom:0.75rem">Application Submitted!</div>
+      <p style="color:var(--muted);font-size:14px;max-width:400px;margin:0 auto 1.5rem">Your admission application has been received. Our team will contact you within 24–48 hours.</p>
+      <button class="btn-primary" onclick="resetForm()">Submit Another Application</button>
+    </div>
+  </div>
+
+  <!-- STUDENTS VIEW -->
+  <div id="view-students" class="view">
+    <div class="section-header">
+      <div class="section-title">Registered Students</div>
+    </div>
+
+    <div class="stats-row" id="statsRow"></div>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" class="search-input" id="searchInput" placeholder="Search by name, email, or course..." oninput="renderTable()" />
+      </div>
+      <select class="filter-select" id="filterStatus" onchange="renderTable()">
+        <option value="">All Statuses</option>
+        <option>Active</option>
+        <option>Pending</option>
+        <option>Under Review</option>
+      </select>
+      <select class="filter-select" id="filterCourse" onchange="renderTable()">
+        <option value="">All Courses</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Phone</th>
+            <th>Course</th>
+            <th>City</th>
+            <th>Status</th>
+            <th>Applied</th>
+          </tr>
+        </thead>
+        <tbody id="studentBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const COURSES = [
+  { id:'devsecops', name:'DevSecOps', icon:'🔐', color:'rgba(0,229,160,0.12)', dur:'6 Months' },
+  { id:'devops', name:'DevOps', icon:'⚙️', color:'rgba(0,170,255,0.12)', dur:'4 Months' },
+  { id:'cloud', name:'Cloud (AWS/Azure/GCP)', icon:'☁️', color:'rgba(124,111,255,0.12)', dur:'5 Months' },
+  { id:'kubernetes', name:'Kubernetes', icon:'🚢', color:'rgba(255,200,0,0.1)', dur:'3 Months' },
+  { id:'docker', name:'Docker & Containers', icon:'🐳', color:'rgba(0,170,255,0.12)', dur:'2 Months' },
+  { id:'terraform', name:'Terraform / IaC', icon:'🏗️', color:'rgba(124,111,255,0.12)', dur:'2 Months' },
+];
+
+const AVATARS = ['rgba(0,229,160,0.3)','rgba(0,170,255,0.3)','rgba(124,111,255,0.3)','rgba(255,100,100,0.25)','rgba(255,200,0,0.25)'];
+const STATUSES = ['Active','Active','Active','Pending','Under Review'];
+const CITIES = ['Hyderabad','Bangalore','Mumbai','Chennai','Pune','Delhi','Kolkata'];
+
+let students = JSON.parse(localStorage.getItem('cnai_students') || '[]');
+let selectedCourse = '';
+
+function initCourseGrid(){
+  const g = document.getElementById('courseGrid');
+  g.innerHTML = COURSES.map(c => `
+    <label class="course-card ${selectedCourse===c.id?'selected':''}" id="cc-${c.id}" onclick="selectCourse('${c.id}')">
+      <input type="radio" name="course" value="${c.id}" ${selectedCourse===c.id?'checked':''} />
+      <div class="course-icon" style="background:${c.color}">${c.icon}</div>
+      <div class="course-name">${c.name}</div>
+      <div class="course-dur">${c.dur}</div>
+      <div class="course-check"></div>
+    </label>
+  `).join('');
+}
+
+function selectCourse(id){
+  selectedCourse = id;
+  document.querySelectorAll('.course-card').forEach(el => el.classList.remove('selected'));
+  document.getElementById('cc-'+id)?.classList.add('selected');
+}
+
+function goStep(show, ...steps){
+  ['step1','step2','step3'].forEach(id => {
+    document.getElementById(id).style.display = id===show ? 'block' : 'none';
+  });
+  const nums = { step1:'s1', step2:'s2', step3:'s3' };
+  const order = ['step1','step2','step3'];
+  const activeIdx = order.indexOf(show);
+  order.forEach((s, i) => {
+    const el = document.getElementById(nums[s]);
+    el.className = 'step' + (i < activeIdx ? ' done' : i === activeIdx ? ' active' : '');
+  });
+}
+
+function goStep1(){ goStep('step1'); }
+function goStep2(){ initCourseGrid(); goStep('step2'); }
+function goStep3(){
+  if(!selectedCourse){ alert('Please select a course to continue.'); return; }
+  goStep('step3');
+}
+
+function submitForm(){
+  const q = document.getElementById('qualification').value;
+  if(!q){ alert('Please select your highest qualification.'); return; }
+
+  const course = COURSES.find(c => c.id === selectedCourse);
+  const student = {
+    id: Date.now(),
+    name: document.getElementById('fullName').value || 'Anonymous',
+    email: document.getElementById('email').value || '—',
+    phone: document.getElementById('phone').value || '—',
+    city: document.getElementById('city').value || '—',
+    course: course?.name || selectedCourse,
+    status: 'Pending',
+    date: new Date().toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }),
+    avatarColor: AVATARS[Math.floor(Math.random()*AVATARS.length)],
+  };
+  students.push(student);
+  localStorage.setItem('cnai_students', JSON.stringify(students));
+
+  document.getElementById('form-container').style.display = 'none';
+  document.getElementById('success-card').style.display = 'block';
+}
+
+function resetForm(){
+  selectedCourse = '';
+  ['fullName','email','phone','city','address','role','motivation'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.value = '';
+  });
+  ['qualification','experience','source','batch'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.value = '';
+  });
+  document.getElementById('form-container').style.display = 'block';
+  document.getElementById('success-card').style.display = 'none';
+  goStep('step1');
+}
+
+function switchTab(tab, btn){
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-'+tab).classList.add('active');
+  if(tab==='students') renderStudentsView();
+}
+
+function renderStudentsView(){
+  updateStats();
+  populateCourseFilter();
+  renderTable();
+}
+
+function updateStats(){
+  const active = students.filter(s=>s.status==='Active').length;
+  const pending = students.filter(s=>s.status==='Pending').length;
+  const review = students.filter(s=>s.status==='Under Review').length;
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Total Students</div><div class="stat-value green">${students.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Active</div><div class="stat-value green">${active}</div></div>
+    <div class="stat-card"><div class="stat-label">Pending Review</div><div class="stat-value blue">${pending}</div></div>
+    <div class="stat-card"><div class="stat-label">Under Review</div><div class="stat-value purple">${review}</div></div>
+  `;
+}
+
+function populateCourseFilter(){
+  const courses = [...new Set(students.map(s=>s.course))];
+  const sel = document.getElementById('filterCourse');
+  sel.innerHTML = '<option value="">All Courses</option>' + courses.map(c=>`<option>${c}</option>`).join('');
+}
+
+function renderTable(){
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const status = document.getElementById('filterStatus').value;
+  const course = document.getElementById('filterCourse').value;
+
+  let filtered = students.filter(s => {
+    const matchSearch = !search || s.name.toLowerCase().includes(search) || s.email.toLowerCase().includes(search) || s.course.toLowerCase().includes(search);
+    const matchStatus = !status || s.status === status;
+    const matchCourse = !course || s.course === course;
+    return matchSearch && matchStatus && matchCourse;
+  });
+
+  const tbody = document.getElementById('studentBody');
+  if(!filtered.length){
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div style="font-size:32px">📋</div><p>${students.length ? 'No students match your filters.' : 'No students registered yet.'}</p></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(s => {
+    const initials = s.name.split(' ').map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+    const statusClass = s.status==='Active'?'badge-active':s.status==='Pending'?'badge-pending':'badge-review';
+    return `
+      <tr>
+        <td>
+          <div class="student-cell">
+            <div class="avatar" style="background:${s.avatarColor||'rgba(0,229,160,0.2)'};color:var(--text)">${initials}</div>
+            <div>
+              <div class="student-name">${s.name}</div>
+              <div class="student-email">${s.email}</div>
+            </div>
+          </div>
+        </td>
+        <td style="color:var(--muted);font-size:12px;font-family:var(--mono)">${s.phone}</td>
+        <td><span class="course-tag">${s.course}</span></td>
+        <td style="color:var(--muted)">${s.city}</td>
+        <td><span class="badge ${statusClass}">${s.status}</span></td>
+        <td style="color:var(--muted);font-size:12px;font-family:var(--mono)">${s.date}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// Seed some demo data if empty
+if(!students.length){
+  const demoStudents = [
+    { id:1, name:'Rahul Sharma', email:'rahul@gmail.com', phone:'+91 98765 43210', city:'Hyderabad', course:'DevSecOps', status:'Active', date:'12 May 2026', avatarColor: AVATARS[0] },
+    { id:2, name:'Priya Nair', email:'priya@outlook.com', phone:'+91 87654 32109', city:'Bangalore', course:'Cloud (AWS/Azure/GCP)', status:'Active', date:'18 May 2026', avatarColor: AVATARS[1] },
+    { id:3, name:'Arjun Mehta', email:'arjun.m@yahoo.com', phone:'+91 76543 21098', city:'Pune', course:'Kubernetes', status:'Pending', date:'25 May 2026', avatarColor: AVATARS[2] },
+    { id:4, name:'Sneha Reddy', email:'sneha.r@gmail.com', phone:'+91 65432 10987', city:'Chennai', course:'DevOps', status:'Under Review', date:'28 May 2026', avatarColor: AVATARS[3] },
+    { id:5, name:'Vikram Singh', email:'vikram.s@gmail.com', phone:'+91 54321 09876', city:'Delhi', course:'Docker & Containers', status:'Active', date:'01 Jun 2026', avatarColor: AVATARS[4] },
+  ];
+  students = demoStudents;
+  localStorage.setItem('cnai_students', JSON.stringify(students));
+}
+
+initCourseGrid();
+</script>
+</body>
+</html>
